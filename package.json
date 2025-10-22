@@ -1,0 +1,31 @@
+{
+  "name": "echo_bot",
+  "version": "1.0.0",
+  "main": "index.js",
+  "author": "chenli.idevlab@bytedance.com",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node index.js",
+    "dev:ts": "ts-node index.ts",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "lint": "eslint . --ext .ts,.js",
+    "lint:fix": "eslint . --ext .ts,.js --fix",
+    "type-check": "tsc --noEmit",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.1.25",
+    "@larksuiteoapi/node-sdk": "^1.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.1",
+    "@typescript-eslint/eslint-plugin": "^8.46.2",
+    "@typescript-eslint/parser": "^8.46.2",
+    "eslint": "^9.38.0",
+    "eslint-plugin-import": "^2.32.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
