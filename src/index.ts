@@ -1,10 +1,12 @@
 import * as Lark from '@larksuiteoapi/node-sdk';
-import { ENV_VARS, TextMessageContent, ReceiveMessageEvent, MessageType } from './types';
+import { ENV_VARS, TextMessageContent, ReceiveMessageEvent, MessageType } from './types/index.js';
 import { query } from '@anthropic-ai/claude-agent-sdk';
+import dotenv from 'dotenv';
 
 
+dotenv.config();
 const requiredEnvVars = Object.values(ENV_VARS);
-const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
+const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[String(envVar)]);
 
 if (missingEnvVars.length > 0) {
   throw new Error(`Missing required environment variables: ${missingEnvVars.join(', ')}`);
@@ -27,7 +29,7 @@ const wsClient: Lark.WSClient = new Lark.WSClient({
 const eventDispatcher: Lark.EventDispatcher = new Lark.EventDispatcher({}).register({
   'im.message.receive_v1': async (data: ReceiveMessageEvent): Promise<void> => {
     const {
-      message: { chat_id, content, msg_type, message_type, chat_type, message_id },
+      message: { chat_id, content, msg_type, message_type },
     } = data;
 
     /**
@@ -39,6 +41,7 @@ const eventDispatcher: Lark.EventDispatcher = new Lark.EventDispatcher({}).regis
       const actualMsgType = msg_type || message_type;
       if (actualMsgType === MessageType.TEXT) {
         const parsedContent: TextMessageContent = JSON.parse(content);
+
         for await (const message of query({
           prompt: parsedContent.text,
           options: {
@@ -56,8 +59,8 @@ const eventDispatcher: Lark.EventDispatcher = new Lark.EventDispatcher({}).regis
               },
               data: {
                 receive_id: chat_id, // 消息接收者的 ID 为消息发送的会话ID。
-                content: message.result,
-                msg_type: MessageType.TEXT, // 设置消息类型为文本消息。 
+                content: JSON.stringify({ text: message.result }),
+                msg_type: "text", // 设置消息类型为文本消息。 
               },
             });
           }
@@ -70,8 +73,8 @@ const eventDispatcher: Lark.EventDispatcher = new Lark.EventDispatcher({}).regis
         },
         data: {
           receive_id: chat_id, // 消息接收者的 ID 为消息发送的会话ID。
-          content: '解析消息失败，请发送文本消息',
-          msg_type: MessageType.TEXT, // 设置消息类型为文本消息。 
+          content: JSON.stringify({ text: '解析消息失败，请发送文本消息' }),
+          msg_type: "text", // 设置消息类型为文本消息。 
         },
       });
 
